@@ -1,0 +1,2503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Count Down | Your Study Companion</title>
+
+<style>
+:root {
+    --green:#456b50;
+    --green-dark:#304c38;
+    --green-light:#e9f0e7;
+    --cream:#faf7ef;
+    --paper:#fffefa;
+    --brown:#805b3e;
+    --orange:#d99552;
+    --red:#c84c49;
+    --text:#303a32;
+    --muted:#788078;
+    --border:#e9e4d8;
+    --shadow:0 5px 20px rgba(53,63,43,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    color:var(--text);
+    background:#e9e2d4;
+    min-height:100vh;
+}
+
+/* BOOKSHELF BACKGROUND */
+
+.book-wall{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+      linear-gradient(90deg,rgba(69,49,32,.06),transparent 20%,transparent 80%,rgba(69,49,32,.06)),
+      #e8dfcf;
+}
+
+.shelf{
+    position:absolute;
+    left:0;
+    width:100%;
+    height:135px;
+    border-bottom:13px solid #99704b;
+    background:linear-gradient(180deg,#eee4d2 0%,#e4d8c3 85%,#98714d 86%);
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-around;
+    padding:0 2% 13px;
+    opacity:.48;
+}
+
+.shelf:nth-child(1){top:0}
+.shelf:nth-child(2){top:150px}
+.shelf:nth-child(3){top:300px}
+.shelf:nth-child(4){top:450px}
+
+.book{
+    height:75px;
+    width:24px;
+    border-radius:3px 3px 0 0;
+    background:var(--book-color);
+    border:1px solid rgba(0,0,0,.1);
+    box-shadow:2px 0 3px rgba(0,0,0,.1);
+}
+
+.book:nth-child(3n){height:90px}
+.book:nth-child(4n){height:65px}
+.book:nth-child(5n){height:82px;width:29px}
+
+.plant{
+    font-size:48px;
+    padding-bottom:5px;
+}
+
+.page{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+}
+
+/* GENERAL */
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.btn{
+    border:0;
+    background:var(--green);
+    color:white;
+    padding:11px 18px;
+    border-radius:9px;
+    font-weight:600;
+    font-size:13px;
+}
+
+.btn:hover{background:var(--green-dark)}
+
+.btn-outline{
+    border:1px solid var(--green);
+    background:white;
+    color:var(--green);
+    padding:10px 16px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.btn-soft{
+    background:var(--green-light);
+    color:var(--green-dark);
+    border:0;
+    padding:10px 15px;
+    border-radius:9px;
+    font-weight:600;
+    font-size:13px;
+}
+
+.btn-danger{
+    background:#f9e9e6;
+    color:var(--red);
+    border:0;
+    padding:8px 12px;
+    border-radius:7px;
+    font-size:12px;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    background:white;
+    border-radius:8px;
+    outline:none;
+    color:var(--text);
+    font-size:13px;
+}
+
+input:focus,textarea:focus,select:focus{
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(69,107,80,.08);
+}
+
+textarea{resize:vertical;min-height:90px}
+
+label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:7px;
+}
+
+.field{margin-bottom:15px}
+
+.card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    padding:21px;
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    margin-bottom:17px;
+}
+
+.card h3{font-size:15px;margin-bottom:13px}
+
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+
+.hidden{display:none!important}
+
+.tag{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+    background:var(--green-light);
+    color:var(--green);
+}
+
+/* LOGIN */
+
+.auth-screen{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    background:rgba(239,232,217,.45);
+}
+
+.auth-card{
+    width:100%;
+    max-width:440px;
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:35px;
+    box-shadow:0 15px 50px rgba(55,48,36,.14);
+}
+
+.auth-logo{
+    text-align:center;
+    font-size:27px;
+    font-weight:800;
+    color:var(--green);
+    margin-bottom:8px;
+}
+
+.auth-logo span{color:var(--orange)}
+
+.auth-subtitle{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:25px;
+}
+
+.auth-tabs{
+    display:flex;
+    background:#f1f1e9;
+    padding:4px;
+    border-radius:9px;
+    margin-bottom:22px;
+}
+
+.auth-tabs button{
+    flex:1;
+    padding:10px;
+    border:0;
+    border-radius:7px;
+    background:transparent;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:600;
+}
+
+.auth-tabs button.active{
+    background:white;
+    color:var(--green);
+    box-shadow:0 2px 5px #0000000d;
+}
+
+.auth-message{
+    font-size:12px;
+    margin-top:12px;
+    line-height:1.6;
+}
+
+.auth-footer{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:20px;
+}
+
+/* HEADER */
+
+header{
+    background:rgba(255,254,250,.96);
+    border-bottom:1px solid var(--border);
+    padding:15px 5%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    backdrop-filter:blur(10px);
+}
+
+.logo{
+    font-size:22px;
+    font-weight:800;
+    color:var(--green);
+}
+
+.logo span{color:var(--orange)}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.avatar{
+    width:35px;
+    height:35px;
+    background:var(--green-light);
+    color:var(--green);
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    font-weight:800;
+}
+
+/* MAIN */
+
+.container{
+    max-width:1120px;
+    margin:auto;
+    padding:30px 20px 60px;
+}
+
+.welcome{
+    margin-bottom:18px;
+}
+
+.welcome h2{
+    font-size:23px;
+    color:var(--green-dark);
+    margin-bottom:5px;
+}
+
+.welcome p{font-size:13px;color:var(--muted)}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:1fr 190px;
+    gap:20px;
+    align-items:center;
+    background:#f2f3e9;
+    border:1px solid #e1e7d9;
+    border-radius:19px;
+    padding:28px;
+    box-shadow:var(--shadow);
+}
+
+.greeting{
+    color:var(--green);
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:1px;
+}
+
+.clock{
+    font-size:clamp(35px,6vw,55px);
+    font-weight:750;
+    letter-spacing:-2px;
+    margin:8px 0 0;
+    color:#334c39;
+}
+
+.date{
+    font-size:13px;
+    color:var(--muted);
+}
+
+.exam-info{margin-top:20px}
+.exam-info h2{font-size:21px;margin-bottom:7px}
+
+.exam-edit{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:14px;
+}
+
+.exam-edit input{max-width:210px}
+
+.countdown{
+    width:165px;
+    height:165px;
+    border-radius:50%;
+    border:9px solid #579466;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:white;
+    box-shadow:0 5px 15px rgba(0,0,0,.05);
+    transition:border-color .3s;
+    margin:auto;
+}
+
+.countdown strong{
+    font-size:49px;
+    line-height:1.1;
+    color:var(--green);
+}
+
+.countdown span{
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.countdown.warning{border-color:#e5a03e}
+.countdown.warning strong{color:#bc7b24}
+.countdown.urgent{border-color:var(--red)}
+.countdown.urgent strong{color:var(--red)}
+.countdown.finished{border-color:#888}
+.countdown.finished strong{color:#777}
+
+/* MOTIVATION */
+
+.motivation{
+    margin-top:20px;
+    background:#fff6e8;
+    border:1px solid #f1e5cf;
+    padding:17px 20px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.motivation-icon{font-size:27px}
+.motivation h3{font-size:14px;color:#956b35;margin-bottom:5px}
+.motivation p{font-size:13px;color:#796849;line-height:1.6}
+
+/* QUICK STATS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:13px;
+    margin-top:18px;
+}
+
+.stat{
+    background:var(--paper);
+    border:1px solid var(--border);
+    padding:17px;
+    border-radius:12px;
+    box-shadow:var(--shadow);
+}
+
+.stat strong{
+    display:block;
+    font-size:25px;
+    color:var(--green);
+    margin-bottom:4px;
+}
+
+.stat span{font-size:12px;color:var(--muted)}
+
+/* NAVIGATION */
+
+.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:12px;
+    margin-top:28px;
+}
+
+.tab{
+    border:0;
+    padding:11px 15px;
+    background:rgba(255,254,250,.9);
+    border-radius:8px;
+    font-size:12px;
+    font-weight:650;
+    color:var(--muted);
+}
+
+.tab:hover,.tab.active{
+    background:var(--green);
+    color:white;
+}
+
+.panel{display:none;margin-top:23px}
+.panel.active{display:block}
+
+.section-heading{margin-bottom:20px}
+.section-heading h2{font-size:21px;margin-bottom:6px}
+.section-heading p{font-size:13px;color:var(--muted)}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.grid .card{margin:0}
+
+/* SYLLABUS */
+
+.subject-block{
+    padding:14px 0;
+    border-bottom:1px solid var(--border);
+}
+
+.topic-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 0;
+    gap:12px;
+    font-size:13px;
+}
+
+.topic-line input{
+    width:17px;
+    height:17px;
+    accent-color:var(--green);
+}
+
+.progress-track{
+    height:9px;
+    background:#edf0e9;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    background:#6c9875;
+    width:0;
+    transition:width .3s;
+}
+
+/* TIMETABLE */
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#f0f3eb;color:var(--green)}
+td{background:white}
+
+/* TIPS */
+
+.tip-card{
+    background:white;
+    border:1px solid var(--border);
+    padding:19px;
+    border-radius:12px;
+    margin-bottom:13px;
+    box-shadow:var(--shadow);
+}
+
+.tip-card h3{font-size:15px;margin-bottom:8px}
+.tip-card p{font-size:13px;line-height:1.7;color:#646e65;white-space:pre-wrap}
+.tip-meta{font-size:11px;color:var(--muted);margin-top:13px}
+.tip-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+}
+
+.like-btn{
+    background:#f8eee9;
+    color:#ad6556;
+    border:0;
+    padding:8px 12px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.tip-filter{
+    display:flex;
+    gap:9px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.tip-filter input{flex:1;min-width:150px}
+
+/* REVISION */
+
+.revision-topic{
+    border-left:3px solid #82a486;
+    background:#f3f6f0;
+    padding:13px;
+    border-radius:5px;
+    margin-bottom:10px;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.formula{
+    background:#fff7e9;
+    border:1px solid #f0e5ce;
+    padding:12px;
+    margin-bottom:9px;
+    border-radius:8px;
+    font-size:13px;
+}
+
+/* REMINDERS */
+
+.reminder-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    background:#f4f6ef;
+    border-radius:9px;
+    margin-top:10px;
+    font-size:13px;
+}
+
+/* TIMER */
+
+.timer{
+    text-align:center;
+    font-size:53px;
+    font-weight:750;
+    color:var(--green);
+    margin:20px;
+}
+
+/* FOOTER */
+
+footer{
+    text-align:center;
+    padding:25px;
+    font-size:12px;
+    color:#6c746a;
+    background:rgba(255,254,250,.8);
+    border-top:1px solid var(--border);
+}
+
+.toast{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    background:var(--green-dark);
+    color:white;
+    padding:14px 20px;
+    border-radius:10px;
+    font-size:13px;
+    box-shadow:var(--shadow);
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(10px);
+    transition:.25s;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:700px){
+    header{padding:13px 4%}
+    .logo{font-size:18px}
+    .header-right{gap:7px}
+    .profile span{display:none}
+    .container{padding:23px 13px}
+    .dashboard{grid-template-columns:1fr;text-align:center;padding:23px 15px}
+    .countdown{width:140px;height:140px;margin-top:15px}
+    .exam-edit{justify-content:center}
+    .exam-edit input{max-width:100%;width:100%}
+    .stats{gap:7px}
+    .stat{padding:12px}
+    .stat strong{font-size:20px}
+    .tabs{gap:5px}
+    .tab{padding:10px 9px;font-size:11px}
+    .grid{grid-template-columns:1fr}
+    .auth-card{padding:25px 20px}
+    .welcome h2{font-size:20px}
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+
+<!-- DECORATIVE BOOKSHELVES -->
+
+<div class="book-wall" aria-hidden="true">
+    <div class="shelf">
+        <span class="plant">🪴</span>
+        <i class="book" style="--book-color:#779078"></i>
+        <i class="book" style="--book-color:#c58c60"></i>
+        <i class="book" style="--book-color:#657b90"></i>
+        <i class="book" style="--book-color:#b7a16b"></i>
+        <i class="book" style="--book-color:#8a6552"></i>
+        <i class="book" style="--book-color:#769078"></i>
+        <i class="book" style="--book-color:#c18d72"></i>
+        <i class="book" style="--book-color:#71808b"></i>
+        <span class="plant">🌿</span>
+    </div>
+    <div class="shelf">
+        <i class="book" style="--book-color:#9a735c"></i>
+        <i class="book" style="--book-color:#82977b"></i>
+        <i class="book" style="--book-color:#d0a66d"></i>
+        <i class="book" style="--book-color:#72879a"></i>
+        <span class="plant">🪴</span>
+        <i class="book" style="--book-color:#9c6d60"></i>
+        <i class="book" style="--book-color:#849a81"></i>
+        <i class="book" style="--book-color:#c7a16b"></i>
+        <i class="book" style="--book-color:#73869b"></i>
+    </div>
+    <div class="shelf">
+        <i class="book" style="--book-color:#82977b"></i>
+        <i class="book" style="--book-color:#bd896b"></i>
+        <i class="book" style="--book-color:#73879b"></i>
+        <span class="plant">🌱</span>
+        <i class="book" style="--book-color:#d1ad78"></i>
+        <i class="book" style="--book-color:#96745c"></i>
+        <i class="book" style="--book-color:#718a75"></i>
+        <i class="book" style="--book-color:#a27b70"></i>
+    </div>
+    <div class="shelf">
+        <i class="book" style="--book-color:#bd896b"></i>
+        <i class="book" style="--book-color:#73879b"></i>
+        <i class="book" style="--book-color:#82977b"></i>
+        <i class="book" style="--book-color:#d1ad78"></i>
+        <span class="plant">🪴</span>
+        <i class="book" style="--book-color:#96745c"></i>
+        <i class="book" style="--book-color:#718a75"></i>
+    </div>
+</div>
+
+<div class="page">
+
+<!-- LOGIN / REGISTER -->
+
+<section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+
+        <div style="text-align:center;font-size:43px;margin-bottom:10px">📚</div>
+
+        <div class="auth-logo">Exam <span>Count Down</span></div>
+        <p class="auth-subtitle">Your little corner of focus, learning and success.</p>
+
+        <div class="auth-tabs">
+            <button id="loginTab" class="active" onclick="showAuth('login')">Login</button>
+            <button id="signupTab" onclick="showAuth('signup')">Create Account</button>
+        </div>
+
+        <form id="loginForm" onsubmit="login(event)">
+            <div class="field">
+                <label>Email Address</label>
+                <input id="loginEmail" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input id="loginPassword" type="password" placeholder="Enter password" required>
+            </div>
+            <button class="btn" style="width:100%">Login to Your Study Space →</button>
+            <p style="text-align:right;margin-top:13px">
+                <button type="button" class="btn-soft" onclick="forgotPassword()">Forgot password?</button>
+            </p>
+        </form>
+
+        <form id="signupForm" class="hidden" onsubmit="signup(event)">
+            <div class="field">
+                <label>Full Name</label>
+                <input id="signupName" placeholder="Your name" required maxlength="50">
+            </div>
+            <div class="field">
+                <label>Email Address</label>
+                <input id="signupEmail" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+                <label>Create Password</label>
+                <input id="signupPassword" type="password" placeholder="Minimum 8 characters" minlength="8" required>
+            </div>
+            <div class="field">
+                <label>Confirm Password</label>
+                <input id="confirmPassword" type="password" placeholder="Confirm your password" required>
+            </div>
+            <button class="btn" style="width:100%">Create My Account ✨</button>
+        </form>
+
+        <p class="auth-message" id="authMessage" role="status"></p>
+
+        <div class="auth-footer">
+            Made for students, by students 🌱
+            <br><br>
+            Local demo: accounts are stored only in this browser.
+        </div>
+    </div>
+</section>
+
+<!-- MAIN WEBSITE -->
+
+<div id="mainApp" class="hidden">
+
+<header>
+    <div class="logo">Exam <span>Count Down</span></div>
+
+    <div class="header-right">
+        <div class="profile">
+            <div class="avatar" id="avatar">S</div>
+            <span id="profileName">Student</span>
+        </div>
+        <button class="btn-outline" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2 id="welcomeName">Welcome back, Student! 👋</h2>
+        <p>Your study desk is ready. Let's make today count.</p>
+    </section>
+
+    <!-- DASHBOARD -->
+
+    <section class="dashboard">
+
+        <div>
+            <div class="greeting" id="greeting">GOOD MORNING ☀️</div>
+            <div class="clock" id="clock">00:00:00</div>
+            <div class="date" id="currentDate"></div>
+
+            <div class="exam-info">
+                <h2 id="examTitle">Your next exam is waiting!</h2>
+                <p class="muted" id="examDateText">Set your exam date to begin your countdown.</p>
+
+                <div class="exam-edit">
+                    <input id="examName" placeholder="Exam name">
+                    <input id="examDate" type="datetime-local">
+                    <button class="btn" onclick="saveExam()">Set Exam</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="countdown" id="countdownCircle">
+            <strong id="daysLeft">--</strong>
+            <span>DAYS LEFT</span>
+        </div>
+
+    </section>
+
+    <!-- MOTIVATION -->
+
+    <section class="motivation">
+        <div class="motivation-icon">🌱</div>
+        <div>
+            <h3 id="motivationTitle">A little reminder for you</h3>
+            <p id="motivationalMessage">
+                Every small step counts. Start with 30 minutes today.
+                Your future self will thank you.
+            </p>
+        </div>
+    </section>
+
+    <!-- STATS -->
+
+    <section class="stats">
+        <div class="stat">
+            <strong id="totalTopics">0</strong>
+            <span>Total syllabus topics</span>
+        </div>
+        <div class="stat">
+            <strong id="completedTopics">0</strong>
+            <span>Topics completed</span>
+        </div>
+        <div class="stat">
+            <strong id="studyStreak">0</strong>
+            <span>Day study streak 🔥</span>
+        </div>
+    </section>
+
+    <!-- NAVIGATION -->
+
+    <nav class="tabs">
+        <button class="tab active" onclick="openTab('syllabus',this)">📚 Syllabus</button>
+        <button class="tab" onclick="openTab('timetable',this)">📅 Time Table</button>
+        <button class="tab" onclick="openTab('tips',this)">💡 Exam Tips</button>
+        <button class="tab" onclick="openTab('revision',this)">📝 Revision</button>
+        <button class="tab" onclick="openTab('reminders',this)">⏰ Reminders</button>
+        <button class="tab" onclick="openTab('progress',this)">📊 My Progress</button>
+    </nav>
+
+    <!-- SYLLABUS -->
+
+    <section class="panel active" id="syllabus">
+
+        <div class="section-heading">
+            <h2>Your Exam Syllabus 📚</h2>
+            <p>Break your subjects into small topics. Tick them off as you learn.</p>
+        </div>
+
+        <div class="card">
+            <h3>Add a Subject</h3>
+
+            <div class="field">
+                <label>Subject Name</label>
+                <input id="subjectName" placeholder="Example: Database Management Systems">
+            </div>
+
+            <div class="field">
+                <label>Units / Topics (one topic per line)</label>
+                <textarea id="subjectTopics" placeholder="Normalization&#10;Indexing&#10;SQL Queries&#10;Transactions"></textarea>
+            </div>
+
+            <button class="btn" onclick="addSubject()">+ Add Subject</button>
+        </div>
+
+        <div class="card">
+            <h3>Overall Preparation</h3>
+            <div id="progressText" style="font-size:13px;color:var(--green);margin-bottom:10px">0% completed</div>
+            <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+        </div>
+
+        <div class="card">
+            <h3>My Subjects and Topics</h3>
+            <div id="syllabusList"><p class="muted">No subjects added yet.</p></div>
+        </div>
+
+    </section>
+
+    <!-- TIMETABLE -->
+
+    <section class="panel" id="timetable">
+
+        <div class="section-heading">
+            <h2>Your Exam Time Table 📅</h2>
+            <p>Upload your timetable or enter your exam schedule manually.</p>
+        </div>
+
+        <div class="card">
+            <h3>Upload Your Timetable</h3>
+            <p class="muted" style="margin-bottom:13px">
+                Supported formats: PDF, JPG, PNG, TXT and CSV.
+            </p>
+
+            <div class="field">
+                <input type="file" id="timetableFile" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv">
+            </div>
+
+            <button class="btn" onclick="processTimetable()">📤 Upload & Read Timetable</button>
+            <p id="uploadStatus" class="muted" style="margin-top:12px"></p>
+        </div>
+
+        <div class="card">
+            <h3>Or Add Exam Manually</h3>
+
+            <div class="field">
+                <label>Subject Name</label>
+                <input id="tableSubject" placeholder="Example: Java Programming">
+            </div>
+
+            <div class="field">
+                <label>Exam Date and Time</label>
+                <input id="tableDate" type="datetime-local">
+            </div>
+
+            <button class="btn" onclick="addExamSchedule()">+ Add Exam</button>
+        </div>
+
+        <div class="card">
+            <h3>My Examination Schedule</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Subject</th><th>Exam Date</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="timetableList">
+                        <tr><td colspan="3">No exams added yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card hidden" id="aiSuggestions">
+            <h3>🤖 Your Smart Study Suggestions</h3>
+            <p class="muted" style="margin-bottom:12px">
+                Suggestions generated from your saved exam schedule and syllabus.
+            </p>
+            <div id="aiOutput"></div>
+        </div>
+
+    </section>
+
+    <!-- COMMUNITY TIPS -->
+
+    <section class="panel" id="tips">
+
+        <div class="section-heading">
+            <h2>Student Community 💡</h2>
+            <p>Learn from other students. Share your experience and help someone prepare better.</p>
+        </div>
+
+        <div class="card">
+            <h3>Share Your Exam Tip ✍️</h3>
+
+            <div class="field">
+                <label>Tip Title</label>
+                <input id="tipTitle" placeholder="Example: How to prepare Java in 3 days">
+            </div>
+
+            <div class="field">
+                <label>Select Subject</label>
+                <select id="tipSubject">
+                    <option value="General">General Study Tips</option>
+                    <option>Java</option>
+                    <option>DBMS</option>
+                    <option>C Programming</option>
+                    <option>Python</option>
+                    <option>Mathematics</option>
+                    <option>Operating Systems</option>
+                    <option>Data Structures</option>
+                    <option>Computer Networks</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Your Tip / Experience</label>
+                <textarea id="tipContent" maxlength="1500" placeholder="Share a useful preparation strategy, important topic, formula or personal exam experience..."></textarea>
+            </div>
+
+            <button class="btn" onclick="publishTip()">🚀 Publish My Tip</button>
+            <p class="muted" style="margin-top:10px">Your tip will be visible to other accounts using this browser.</p>
+        </div>
+
+        <div class="section-heading" style="margin-top:25px">
+            <h2>Community Knowledge Wall 🌿</h2>
+            <p>Tips shared by students. Find something useful for your next exam.</p>
+        </div>
+
+        <div class="tip-filter">
+            <input id="tipSearch" placeholder="Search tips..." oninput="renderTips()">
+            <select id="tipCategory" onchange="renderTips()" style="max-width:180px">
+                <option value="All">All Subjects</option>
+                <option>General</option>
+                <option>Java</option>
+                <option>DBMS</option>
+                <option>C Programming</option>
+                <option>Python</option>
+                <option>Mathematics</option>
+                <option>Operating Systems</option>
+                <option>Data Structures</option>
+                <option>Computer Networks</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div id="communityTips"></div>
+
+    </section>
+
+    <!-- REVISION -->
+
+    <section class="panel" id="revision">
+
+        <div class="section-heading">
+            <h2>Last Minute Revision 📝</h2>
+            <p>Important concepts, definitions, formulas and quick reminders.</p>
+        </div>
+
+        <div class="card">
+            <h3>Choose Your Subject</h3>
+            <div class="field">
+                <select id="revisionSubject" onchange="generateRevision()">
+                    <option value="">Select Subject</option>
+                    <option value="Java">Java Programming</option>
+                    <option value="DBMS">Database Management Systems</option>
+                    <option value="C">C Programming</option>
+                    <option value="Python">Python Programming</option>
+                    <option value="Maths">Mathematics</option>
+                    <option value="OS">Operating Systems</option>
+                    <option value="DSA">Data Structures</option>
+                    <option value="CN">Computer Networks</option>
+                </select>
+            </div>
+            <button class="btn" onclick="generateRevision()">Generate Quick Revision</button>
+        </div>
+
+        <div id="revisionOutput"></div>
+
+        <div class="card">
+            <h3>My Personal Formula Book</h3>
+            <div class="field">
+                <textarea id="personalNotes" placeholder="Write your important formulas, definitions and key points here..."></textarea>
+            </div>
+            <button class="btn" onclick="saveNotes()">Save My Notes</button>
+        </div>
+
+    </section>
+
+    <!-- REMINDERS -->
+
+    <section class="panel" id="reminders">
+
+        <div class="section-heading">
+            <h2>My Study Reminders ⏰</h2>
+            <p>Plan your day. Set a reminder. Keep your promises to yourself.</p>
+        </div>
+
+        <div class="card">
+            <h3>Create a Reminder</h3>
+
+            <div class="field">
+                <label>What do you want to study?</label>
+                <input id="reminderTitle" placeholder="Example: Complete DBMS Unit 3">
+            </div>
+
+            <div class="field">
+                <label>Reminder Date and Time</label>
+                <input id="reminderTime" type="datetime-local">
+            </div>
+
+            <div class="field">
+                <label>Additional Message</label>
+                <textarea id="reminderMessage" placeholder="Don't forget to solve previous questions!"></textarea>
+            </div>
+
+            <button class="btn" onclick="addReminder()">+ Create Reminder</button>
+            <button class="btn-soft" onclick="enableNotifications()">Enable Browser Notifications</button>
+
+            <p class="muted" id="notificationStatus" style="margin-top:12px"></p>
+        </div>
+
+        <div class="card">
+            <h3>My Reminders</h3>
+            <div id="reminderList"><p class="muted">No reminders created.</p></div>
+        </div>
+
+        <div class="card">
+            <h3>Focus Timer 🍅</h3>
+            <p class="muted">Start with 25 minutes of distraction-free learning.</p>
+
+            <div class="timer" id="timerDisplay">25:00</div>
+
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+                <button class="btn" onclick="startTimer()">Start</button>
+                <button class="btn-soft" onclick="pauseTimer()">Pause</button>
+                <button class="btn-soft" onclick="resetTimer()">Reset</button>
+                <button class="btn-soft" onclick="setBreak()">5 Min Break</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PROGRESS -->
+
+    <section class="panel" id="progress">
+
+        <div class="section-heading">
+            <h2>Your Learning Journey 📊</h2>
+            <p>Look at how far you have come. Every completed topic is a small victory.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Topics Completed</h3>
+                <strong id="progressCompleted" style="font-size:32px;color:var(--green)">0</strong>
+                <p class="muted">Keep moving forward.</p>
+            </div>
+            <div class="card">
+                <h3>Overall Completion</h3>
+                <strong id="progressPercentage" style="font-size:32px;color:var(--green)">0%</strong>
+                <p class="muted">Your syllabus progress.</p>
+            </div>
+            <div class="card">
+                <h3>Study Streak 🔥</h3>
+                <strong id="progressStreak" style="font-size:32px;color:var(--orange)">0 days</strong>
+                <p class="muted">Consecutive days of studying.</p>
+            </div>
+            <div class="card">
+                <h3>Upcoming Exams</h3>
+                <strong id="progressExams" style="font-size:32px;color:var(--green)">0</strong>
+                <p class="muted">Exams in your timetable.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Daily Study Goal</h3>
+            <p class="muted">Set your target number of minutes for today.</p>
+            <div class="field" style="margin-top:15px">
+                <label>Daily target (minutes)</label>
+                <input type="number" id="dailyGoal" min="5" max="1440" value="120">
+            </div>
+            <p id="dailyGoalText" class="muted"></p>
+            <button class="btn" onclick="saveGoal()">Save Daily Goal</button>
+        </div>
+
+        <div class="card">
+            <h3>Record Your Study Session</h3>
+            <p class="muted" style="margin-bottom:12px">Add the minutes you studied today. Focus timer sessions are recorded automatically.</p>
+            <div class="field">
+                <label>Minutes studied</label>
+                <input type="number" id="studyMinutes" min="1" placeholder="Example: 60">
+            </div>
+            <button class="btn" onclick="recordStudy()">+ Record Study Time</button>
+        </div>
+
+        <div class="card">
+            <h3>My Daily Activity</h3>
+            <div id="activityList" class="muted">Your study activity will appear here.</div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>Exam Count Down</strong> 🌱
+    <br><br>
+    A calm mind. A clear plan. A better result.
+    <br>
+    One day at a time. One topic at a time.
+</footer>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- LIBRARIES FOR TIMETABLE READING -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+
+/* =====================================================
+   LOCAL STORAGE ACCOUNT SYSTEM
+   ===================================================== */
+
+/*
+   This is a local demonstration, not production security.
+   Real authentication and shared community features require
+   a secure backend. Never store real passwords this way
+   for a deployed public website.
+*/
+
+const DB = {
+    users:"ecd_users",
+    session:"ecd_session",
+    tips:"ecd_community_tips"
+};
+
+let currentUser = null;
+let toastTimer = null;
+
+function read(key,fallback){
+    try{
+        const value=localStorage.getItem(key);
+        return value===null?fallback:JSON.parse(value);
+    }catch{
+        return fallback;
+    }
+}
+
+function write(key,value){
+    localStorage.setItem(key,JSON.stringify(value));
+}
+
+function userKey(key){
+    return "ecd_"+currentUser.id+"_"+key;
+}
+
+function getUserData(key,fallback){
+    return read(userKey(key),fallback);
+}
+
+function saveUserData(key,value){
+    write(userKey(key),value);
+}
+
+function getUsers(){
+    return read(DB.users,[]);
+}
+
+function showMessage(message){
+    const toast=document.getElementById("toast");
+    toast.textContent=message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);
+}
+
+function showAuth(mode){
+    document.getElementById("loginForm").classList.toggle("hidden",mode!=="login");
+    document.getElementById("signupForm").classList.toggle("hidden",mode!=="signup");
+
+    document.getElementById("loginTab").classList.toggle("active",mode==="login");
+    document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+
+    document.getElementById("authMessage").textContent="";
+}
+
+function signup(event){
+    event.preventDefault();
+
+    const name=document.getElementById("signupName").value.trim();
+    const email=document.getElementById("signupEmail").value.trim().toLowerCase();
+    const password=document.getElementById("signupPassword").value;
+    const confirm=document.getElementById("confirmPassword").value;
+
+    const message=document.getElementById("authMessage");
+
+    if(password.length<8){
+        message.textContent="Password must contain at least 8 characters.";
+        return;
+    }
+
+    if(password!==confirm){
+        message.textContent="Passwords do not match.";
+        return;
+    }
+
+    const users=getUsers();
+
+    if(users.some(u=>u.email===email)){
+        message.textContent="An account with this email already exists.";
+        return;
+    }
+
+    const user={
+        id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+        name,
+        email,
+        password
+    };
+
+    users.push(user);
+    write(DB.users,users);
+
+    message.textContent="Account created! You can now log in.";
+    showAuth("login");
+    document.getElementById("loginEmail").value=email;
+}
+
+function login(event){
+    event.preventDefault();
+
+    const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password=document.getElementById("loginPassword").value;
+
+    const user=getUsers().find(u=>u.email===email&&u.password===password);
+
+    if(!user){
+        document.getElementById("authMessage").textContent="Incorrect email or password. Please try again.";
+        return;
+    }
+
+    startSession(user);
+}
+
+function startSession(user){
+    currentUser=user;
+    write(DB.session,user.id);
+
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+
+    document.getElementById("profileName").textContent=user.name;
+    document.getElementById("avatar").textContent=user.name.charAt(0).toUpperCase();
+    document.getElementById("welcomeName").textContent="Welcome back, "+user.name+"! 👋";
+
+    initializeApp();
+}
+
+function logout(){
+    pauseTimer();
+    localStorage.removeItem(DB.session);
+    currentUser=null;
+
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+
+    document.getElementById("loginPassword").value="";
+    showAuth("login");
+}
+
+function forgotPassword(){
+    const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+
+    if(!email){
+        document.getElementById("authMessage").textContent="Enter your email address first.";
+        return;
+    }
+
+    const user=getUsers().find(u=>u.email===email);
+
+    document.getElementById("authMessage").textContent=user
+        ?"This local demo cannot securely reset passwords. Contact your administrator or recreate the local account."
+        :"No account found with this email.";
+}
+
+/* =====================================================
+   USER DATA
+   ===================================================== */
+
+let subjects=[];
+let schedules=[];
+let reminders=[];
+let exam=null;
+let tips=[];
+let activities=[];
+let notes="";
+let goal=120;
+let streak=0;
+let timerSeconds=1500;
+let timerInterval=null;
+
+function loadData(){
+    subjects=getUserData("subjects",[]);
+    schedules=getUserData("schedules",[]);
+    reminders=getUserData("reminders",[]);
+    exam=getUserData("exam",null);
+    activities=getUserData("activities",[]);
+    notes=getUserData("notes","");
+    goal=getUserData("goal",120);
+    streak=getUserData("streak",0);
+
+    // Shared across accounts in the same browser.
+    tips=read(DB.tips,[]);
+}
+
+/* =====================================================
+   CLOCK AND COUNTDOWN
+   ===================================================== */
+
+function updateClock(){
+    const now=new Date();
+
+    document.getElementById("clock").textContent=
+        now.toLocaleTimeString("en-IN",{
+            hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
+        });
+
+    document.getElementById("currentDate").textContent=
+        now.toLocaleDateString("en-IN",{
+            weekday:"long",day:"numeric",month:"long",year:"numeric"
+        });
+
+    const hour=now.getHours();
+
+    document.getElementById("greeting").textContent=
+        hour<12?"GOOD MORNING ☀️":
+        hour<17?"GOOD AFTERNOON 🌤️":"GOOD EVENING 🌙";
+
+    updateCountdown();
+}
+
+function updateCountdown(){
+    const circle=document.getElementById("countdownCircle");
+
+    circle.className="countdown";
+
+    if(!exam){
+        document.getElementById("daysLeft").textContent="--";
+        document.getElementById("examTitle").textContent="Your next exam is waiting!";
+        document.getElementById("examDateText").textContent="Set your exam date to begin your countdown.";
+        return;
+    }
+
+    const target=new Date(exam.date);
+    const now=new Date();
+    const difference=target-now;
+    const days=Math.ceil(difference/86400000);
+
+    document.getElementById("examTitle").textContent=exam.name;
+
+    document.getElementById("examDateText").textContent=
+        target.toLocaleString("en-IN",{
+            dateStyle:"full",timeStyle:"short"
+        });
+
+    if(difference<=0){
+        document.getElementById("daysLeft").textContent="0";
+        circle.classList.add("finished");
+        document.getElementById("motivationTitle").textContent="Your exam time has arrived!";
+        document.getElementById("motivationalMessage").textContent=
+            "Take a breath. Trust your preparation. Give your best!";
+    }else{
+        document.getElementById("daysLeft").textContent=days;
+
+        if(days>2){
+            circle.classList.add("normal");
+            document.getElementById("motivationTitle").textContent="You have time. Use it wisely 🌱";
+            document.getElementById("motivationalMessage").textContent=
+                "You have "+days+" days remaining. Complete your topics steadily and practise every day.";
+        }else if(days===2){
+            circle.classList.add("warning");
+            document.getElementById("motivationTitle").textContent="Your exam is approaching!";
+            document.getElementById("motivationalMessage").textContent=
+                "Only 2 days left! Focus on important concepts, formulas and previous questions.";
+        }else{
+            circle.classList.add("urgent");
+            document.getElementById("motivationTitle").textContent="Time to focus! ❤️";
+            document.getElementById("motivationalMessage").textContent=
+                "Less than 2 days left. Stay calm, revise important topics and avoid unnecessary distractions.";
+        }
+    }
+}
+
+function saveExam(){
+    const name=document.getElementById("examName").value.trim();
+    const date=document.getElementById("examDate").value;
+
+    if(!name||!date){
+        showMessage("Please enter the exam name and date.");
+        return;
+    }
+
+    if(new Date(date)<=new Date()){
+        showMessage("Please select a future date.");
+        return;
+    }
+
+    exam={name,date};
+    saveUserData("exam",exam);
+    updateCountdown();
+    showMessage("Your exam countdown is ready! 📚");
+}
+
+/* =====================================================
+   TAB NAVIGATION
+   ===================================================== */
+
+function openTab(id,button){
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+
+    document.getElementById(id).classList.add("active");
+    button.classList.add("active");
+
+    if(id==="tips")renderTips();
+    if(id==="progress")renderProgress();
+    if(id==="timetable")generateStudySuggestions();
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =====================================================
+   SYLLABUS
+   ===================================================== */
+
+function addSubject(){
+    const name=document.getElementById("subjectName").value.trim();
+    const text=document.getElementById("subjectTopics").value.trim();
+
+    if(!name||!text){
+        showMessage("Enter a subject and its topics.");
+        return;
+    }
+
+    const topicList=text.split("\n").map(t=>t.trim()).filter(Boolean);
+
+    if(!topicList.length)return;
+
+    subjects.push({
+        id:Date.now(),
+        name,
+        topics:topicList.map((topic,i)=>({id:i,text:topic,done:false}))
+    });
+
+    saveUserData("subjects",subjects);
+
+    document.getElementById("subjectName").value="";
+    document.getElementById("subjectTopics").value="";
+
+    renderSubjects();
+    showMessage("Subject added successfully! 🌱");
+}
+
+function toggleTopic(subjectId,topicId){
+    const subject=subjects.find(s=>s.id===subjectId);
+    if(!subject)return;
+
+    const topic=subject.topics.find(t=>t.id===topicId);
+    if(!topic)return;
+
+    topic.done=!topic.done;
+
+    saveUserData("subjects",subjects);
+
+    if(topic.done)recordActivity(0,false);
+
+    renderSubjects();
+    renderProgressStats();
+}
+
+function deleteSubject(id){
+    if(!confirm("Delete this subject and its topics?"))return;
+
+    subjects=subjects.filter(s=>s.id!==id);
+    saveUserData("subjects",subjects);
+    renderSubjects();
+}
+
+function renderSubjects(){
+    const container=document.getElementById("syllabusList");
+
+    if(!subjects.length){
+        container.innerHTML='<p class="muted">No subjects added yet. Start by adding your first subject.</p>';
+    }else{
+        container.innerHTML=subjects.map(s=>`
+            <div class="subject-block">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                    <strong>${escapeHTML(s.name)}</strong>
+                    <button class="btn-danger" onclick="deleteSubject(${s.id})">Delete</button>
+                </div>
+                ${s.topics.map(t=>`
+                    <label class="topic-line">
+                        <span style="${t.done?'text-decoration:line-through;color:#89928a':''}">
+                            ${escapeHTML(t.text)}
+                        </span>
+                        <input type="checkbox" ${t.done?"checked":""}
+                            onchange="toggleTopic(${s.id},${t.id})">
+                    </label>
+                `).join("")}
+                <p class="muted">
+                    ${s.topics.filter(t=>t.done).length} / ${s.topics.length} topics completed
+                </p>
+            </div>
+        `).join("");
+    }
+
+    renderProgressStats();
+}
+
+function getTopicStats(){
+    const all=subjects.reduce((a,s)=>a+s.topics.length,0);
+    const done=subjects.reduce((a,s)=>a+s.topics.filter(t=>t.done).length,0);
+    return {all,done,percentage:all?Math.round(done/all*100):0};
+}
+
+function renderProgressStats(){
+    const p=getTopicStats();
+
+    document.getElementById("totalTopics").textContent=p.all;
+    document.getElementById("completedTopics").textContent=p.done;
+    document.getElementById("progressText").textContent=
+        p.percentage+"% completed ("+p.done+"/"+p.all+" topics)";
+    document.getElementById("progressBar").style.width=p.percentage+"%";
+    document.getElementById("progressCompleted").textContent=p.done;
+    document.getElementById("progressPercentage").textContent=p.percentage+"%";
+}
+
+/* =====================================================
+   TIMETABLE
+   ===================================================== */
+
+function addExamSchedule(){
+    const subject=document.getElementById("tableSubject").value.trim();
+    const date=document.getElementById("tableDate").value;
+
+    if(!subject||!date){
+        showMessage("Enter subject and exam date.");
+        return;
+    }
+
+    if(new Date(date)<=new Date()){
+        showMessage("Please select a future exam date.");
+        return;
+    }
+
+    schedules.push({id:Date.now(),subject,date});
+    saveUserData("schedules",schedules);
+
+    document.getElementById("tableSubject").value="";
+    document.getElementById("tableDate").value="";
+
+    renderSchedule();
+    generateStudySuggestions();
+    showMessage("Exam schedule added!");
+}
+
+function deleteSchedule(id){
+    schedules=schedules.filter(s=>s.id!==id);
+    saveUserData("schedules",schedules);
+    renderSchedule();
+    generateStudySuggestions();
+}
+
+function renderSchedule(){
+    const tbody=document.getElementById("timetableList");
+
+    const ordered=[...schedules].sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+    if(!ordered.length){
+        tbody.innerHTML='<tr><td colspan="3">No exams added yet.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML=ordered.map(s=>`
+        <tr>
+            <td>${escapeHTML(s.subject)}</td>
+            <td>${new Date(s.date).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</td>
+            <td><button class="btn-danger" onclick="deleteSchedule(${s.id})">Delete</button></td>
+        </tr>
+    `).join("");
+}
+
+/* TIMETABLE EXTRACTION */
+
+async function processTimetable(){
+    const file=document.getElementById("timetableFile").files[0];
+    const status=document.getElementById("uploadStatus");
+
+    if(!file){
+        showMessage("Please select a timetable file.");
+        return;
+    }
+
+    status.textContent="Reading your timetable...";
+
+    try{
+        let text="";
+
+        if(file.type==="text/plain"||file.name.endsWith(".csv")){
+            text=await file.text();
+        }else if(file.type==="application/pdf"||file.name.endsWith(".pdf")){
+            if(!window.pdfjsLib)throw new Error("PDF reader unavailable. Check your internet connection.");
+
+            pdfjsLib.GlobalWorkerOptions.workerSrc=
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+            const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+
+            for(let i=1;i<=pdf.numPages;i++){
+                const page=await pdf.getPage(i);
+                const content=await page.getTextContent();
+                text+=content.items.map(x=>x.str).join(" ")+"\n";
+            }
+
+            if(!text.trim())throw new Error("No readable text found in PDF.");
+        }else if(file.type.startsWith("image/")){
+            if(!window.Tesseract)throw new Error("Image reader unavailable.");
+
+            status.textContent="Recognizing text in your timetable image...";
+
+            const result=await Tesseract.recognize(file,"eng");
+            text=result.data.text;
+        }else{
+            throw new Error("Unsupported file format.");
+        }
+
+        const extracted=extractSchedule(text);
+
+        if(!extracted.length){
+            status.textContent="No exam entries confidently detected. Please enter them manually.";
+            return;
+        }
+
+        let added=0;
+
+        extracted.forEach(item=>{
+            const exists=schedules.some(s=>
+                s.subject.toLowerCase()===item.subject.toLowerCase()&&s.date===item.date
+            );
+
+            if(!exists){
+                schedules.push({...item,id:Date.now()+added++});
+            }
+        });
+
+        saveUserData("schedules",schedules);
+        renderSchedule();
+        generateStudySuggestions();
+
+        status.textContent=extracted.length+
+            " entries detected. Please verify all subjects and dates against your original timetable.";
+
+        showMessage("Timetable extraction completed!");
+    }catch(error){
+        status.textContent=error.message;
+    }
+}
+
+function extractSchedule(text){
+    const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const results=[];
+
+    const pattern=/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b|\b(\d{4})-(\d{1,2})-(\d{1,2})\b|\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*(\d{4})\b/ig;
+
+    lines.forEach(line=>{
+        let match;
+        const matches=[];
+
+        while((match=pattern.exec(line))!==null){
+            let date;
+
+            if(match[4]){
+                date=new Date(Number(match[4]),Number(match[5])-1,Number(match[6]),9);
+            }else if(match[7]){
+                date=new Date(match[8]+" "+match[7]+", "+match[9]+" 09:00");
+            }else{
+                let year=Number(match[3]);
+                if(year<100)year+=2000;
+                date=new Date(year,Number(match[2])-1,Number(match[1]),9);
+            }
+
+            if(!isNaN(date)&&date.getTime()>=Date.now()-86400000){
+                matches.push(date);
+            }
+        }
+
+        matches.forEach(date=>{
+            let subject=line.replace(pattern,"")
+                .replace(/\b(exam|date|subject|time|table|paper|s\.no)\b/ig,"")
+                .replace(/[|,:;\t]+/g," ")
+                .replace(/\s+/g," ").trim();
+
+            if(subject.length>=2){
+                results.push({subject,date:localDate(date)});
+            }
+        });
+    });
+
+    return results;
+}
+
+function localDate(d){
+    const p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+
+/* STUDY SUGGESTIONS */
+
+function generateStudySuggestions(){
+    const box=document.getElementById("aiSuggestions");
+    const output=document.getElementById("aiOutput");
+
+    const upcoming=[...schedules]
+        .filter(s=>new Date(s.date)>new Date())
+        .sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+    if(!upcoming.length){
+        box.classList.add("hidden");
+        return;
+    }
+
+    box.classList.remove("hidden");
+
+    output.innerHTML=upcoming.map(s=>{
+        const days=Math.ceil((new Date(s.date)-Date.now())/86400000);
+
+        const related=subjects.filter(sub=>
+            sub.name.toLowerCase().includes(s.subject.toLowerCase())||
+            s.subject.toLowerCase().includes(sub.name.toLowerCase())
+        );
+
+        return `
+            <div class="revision-topic">
+                <strong>${escapeHTML(s.subject)}</strong><br>
+                Exam in ${days} day(s).<br>
+                ${days<=2
+                    ?"Focus on final revision, formulas and previous questions."
+                    :days<=7
+                    ?"Complete pending units and practise important questions."
+                    :"Divide the remaining syllabus into manageable daily targets."}
+                <br>
+                ${related.length
+                    ?related.map(r=>{
+                        const pending=r.topics.filter(t=>!t.done);
+                        return "Pending topics: "+pending.map(t=>escapeHTML(t.text)).join(", ");
+                    }).join("<br>")
+                    :"Add this subject to your syllabus to receive topic-based study suggestions."}
+            </div>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   COMMUNITY TIPS
+   ===================================================== */
+
+function publishTip(){
+    const title=document.getElementById("tipTitle").value.trim();
+    const subject=document.getElementById("tipSubject").value;
+    const content=document.getElementById("tipContent").value.trim();
+
+    if(!title||!content){
+        showMessage("Please enter a title and your tip.");
+        return;
+    }
+
+    const newTip={
+        id:Date.now(),
+        title,
+        subject,
+        content,
+        author:currentUser.name,
+        authorId:currentUser.id,
+        likes:[],
+        date:new Date().toISOString()
+    };
+
+    tips.unshift(newTip);
+    write(DB.tips,tips);
+
+    document.getElementById("tipTitle").value="";
+    document.getElementById("tipContent").value="";
+
+    renderTips();
+    showMessage("Your tip has been shared with the community! 💚");
+}
+
+function renderTips(){
+    tips=read(DB.tips,[]);
+
+    const search=document.getElementById("tipSearch").value.toLowerCase();
+    const category=document.getElementById("tipCategory").value;
+
+    const filtered=tips.filter(t=>{
+        const matchesCategory=category==="All"||t.subject===category;
+        const matchesSearch=(t.title+" "+t.content+" "+t.author).toLowerCase().includes(search);
+        return matchesCategory&&matchesSearch;
+    });
+
+    const container=document.getElementById("communityTips");
+
+    if(!filtered.length){
+        container.innerHTML='<div class="card"><p class="muted">No tips found. Be the first student to share a useful tip! 🌱</p></div>';
+        return;
+    }
+
+    container.innerHTML=filtered.map(t=>{
+        const liked=t.likes.includes(currentUser.id);
+
+        return `
+            <article class="tip-card">
+                <span class="tag">${escapeHTML(t.subject)}</span>
+                <h3 style="margin-top:12px">${escapeHTML(t.title)}</h3>
+                <p>${escapeHTML(t.content)}</p>
+                <div class="tip-meta">
+                    Shared by <strong>${escapeHTML(t.author)}</strong>
+                    · ${new Date(t.date).toLocaleDateString("en-IN")}
+                </div>
+                <div class="tip-actions">
+                    <button class="like-btn" onclick="toggleLike(${t.id})">
+                        ${liked?"♥ Liked":"♡ Helpful"} · ${t.likes.length}
+                    </button>
+                    ${t.authorId===currentUser.id?
+                    `<button class="btn-danger" onclick="deleteTip(${t.id})">Delete</button>`:""}
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function toggleLike(id){
+    const list=read(DB.tips,[]);
+    const tip=list.find(t=>t.id===id);
+    if(!tip)return;
+
+    if(!tip.likes)tip.likes=[];
+
+    if(tip.likes.includes(currentUser.id)){
+        tip.likes=tip.likes.filter(x=>x!==currentUser.id);
+    }else{
+        tip.likes.push(currentUser.id);
+    }
+
+    write(DB.tips,list);
+    renderTips();
+}
+
+function deleteTip(id){
+    const list=read(DB.tips,[]);
+    const tip=list.find(t=>t.id===id);
+
+    if(!tip||tip.authorId!==currentUser.id)return;
+
+    if(!confirm("Delete your community tip?"))return;
+
+    write(DB.tips,list.filter(t=>t.id!==id));
+    renderTips();
+    showMessage("Tip deleted.");
+}
+
+/* =====================================================
+   REVISION
+   ===================================================== */
+
+const revisionData={
+Java:{
+topics:[
+["OOP Concepts","Encapsulation, Inheritance, Polymorphism and Abstraction."],
+["Inheritance","A subclass inherits properties and methods using extends."],
+["Overriding","A child class provides its own implementation of an inherited method."],
+["Exception Handling","try, catch, finally, throw and throws."],
+["Multithreading","Thread class, Runnable interface, start() and run()."],
+["Collections","ArrayList, LinkedList, Vector, HashSet and HashMap."],
+["JDBC","Connection, Statement, executeQuery() and ResultSet."]
+],
+formulas:[
+"Thread creation: extends Thread or implements Runnable.",
+"JDBC: DriverManager.getConnection(url,user,password)",
+"ArrayList: add(), get(), remove(), size().",
+"Exception flow: try → catch → finally."
+]
+},
+DBMS:{
+topics:[
+["Normalization","1NF: Atomic values. 2NF: No partial dependency. 3NF: No transitive dependency."],
+["Primary Key","Uniquely identifies a record in a table."],
+["Foreign Key","References a candidate or primary key in another or the same table."],
+["Indexing","Improves record retrieval speed."],
+["Transactions","ACID: Atomicity, Consistency, Isolation and Durability."],
+["SQL","SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER and DROP."],
+["Relational Algebra","Selection, Projection, Union, Set Difference, Product and Join."]
+],
+formulas:[
+"1NF → Atomic values.",
+"2NF → 1NF + No partial dependency.",
+"3NF → 2NF + No transitive dependency.",
+"BCNF → Every determinant must be a super key.",
+"SQL: SELECT column FROM table WHERE condition;"
+]
+},
+C:{
+topics:[
+["Data Types","int, char, float and double."],
+["Functions","Declaration, definition and function call."],
+["Pointers","Store memory addresses."],
+["Arrays","Collection of elements of the same type."],
+["Structures","Group different data types using struct."],
+["Recursion","A function calling itself with a base condition."],
+["Strings","strlen(), strcpy(), strcmp() and strcat()."]
+],
+formulas:[
+"Address operator: &",
+"Dereference operator: *",
+"Array element: arr[i]",
+"String length: strlen(str)",
+"Size: sizeof(variable)"
+]
+},
+Python:{
+topics:[
+["Data Types","int, float, str, bool, list, tuple, set and dict."],
+["Control Flow","if, elif, else, for and while."],
+["Functions","Define using def."],
+["OOP","Classes, objects, inheritance and polymorphism."],
+["File Handling","open(), read(), write() and close()."],
+["Exceptions","try, except, else and finally."],
+["Libraries","NumPy, Pandas and Matplotlib."]
+],
+formulas:[
+"List: list.append(item)",
+"Dictionary: dict[key] = value",
+"Function: def function_name():",
+"List length: len(list)",
+"Power: a ** b"
+]
+},
+Maths:{
+topics:[
+["Differentiation","Rules of derivatives and applications."],
+["Integration","Basic integration formulas and substitution."],
+["Matrices","Addition, multiplication and determinant."],
+["Probability","Basic and conditional probability."],
+["Algebra","Equations and algebraic identities."]
+],
+formulas:[
+"d/dx(xⁿ) = nxⁿ⁻¹",
+"∫xⁿ dx = xⁿ⁺¹/(n+1) + C, n ≠ -1",
+"a² - b² = (a-b)(a+b)",
+"P(A) = Favourable outcomes / Total outcomes",
+"det([[a,b],[c,d]]) = ad - bc"
+]
+},
+OS:{
+topics:[
+["Process Management","Process states, PCB and context switching."],
+["CPU Scheduling","FCFS, SJF, Priority and Round Robin."],
+["Deadlocks","Mutual exclusion, hold and wait, no preemption and circular wait."],
+["Memory Management","Paging, segmentation and virtual memory."],
+["Synchronization","Mutex, semaphore and critical section."]
+],
+formulas:[
+"Turnaround Time = Completion Time - Arrival Time",
+"Waiting Time = Turnaround Time - Burst Time",
+"Response Time = First Response Time - Arrival Time",
+"CPU Utilization = Busy Time / Total Time × 100"
+]
+},
+DSA:{
+topics:[
+["Arrays","Contiguous memory and indexed access."],
+["Linked Lists","Nodes containing data and links."],
+["Stacks","LIFO: Last In First Out."],
+["Queues","FIFO: First In First Out."],
+["Trees","Root, parent, child and leaf nodes."],
+["Searching","Linear search and binary search."],
+["Sorting","Bubble, selection, insertion and merge sort."]
+],
+formulas:[
+"Binary Search: O(log n)",
+"Linear Search: O(n)",
+"Array Access: O(1)",
+"Stack Push/Pop: O(1)",
+"Merge Sort: O(n log n)"
+]
+},
+CN:{
+topics:[
+["OSI Model","Physical, Data Link, Network, Transport, Session, Presentation and Application."],
+["TCP/IP","Application, Transport, Internet and Network Access."],
+["IP Addressing","IPv4, IPv6 and subnetting."],
+["Protocols","HTTP, HTTPS, FTP, DNS, TCP and UDP."],
+["Routing","Routers forward packets between networks."]
+],
+formulas:[
+"IPv4 = 32 bits",
+"IPv6 = 128 bits",
+"TCP = Connection-oriented",
+"UDP = Connectionless",
+"Bandwidth = Data transferred / Time"
+]
+}
+};
+
+function generateRevision(){
+    const key=document.getElementById("revisionSubject").value;
+    const output=document.getElementById("revisionOutput");
+
+    if(!key||!revisionData[key]){
+        output.innerHTML="";
+        return;
+    }
+
+    const data=revisionData[key];
+
+    output.innerHTML=`
+        <div class="card">
+            <h3>📚 ${data.topics.length} Important Concepts</h3>
+            ${data.topics.map(t=>`
+                <div class="revision-topic">
+                    <strong>${escapeHTML(t[0])}</strong><br>
+                    ${escapeHTML(t[1])}
+                </div>
+            `).join("")}
+        </div>
+        <div class="card">
+            <h3>🧮 Important Formulas and Quick Points</h3>
+            ${data.formulas.map(f=>`
+                <div class="formula">${escapeHTML(f)}</div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function saveNotes(){
+    notes=document.getElementById("personalNotes").value;
+    saveUserData("notes",notes);
+    showMessage("Your personal revision notes are saved! 📝");
+}
+
+/* =====================================================
+   REMINDERS
+   ===================================================== */
+
+async function enableNotifications(){
+    if(!("Notification" in window)){
+        document.getElementById("notificationStatus").textContent=
+            "This browser does not support notifications.";
+        return;
+    }
+
+    if(!window.isSecureContext){
+        document.getElementById("notificationStatus").textContent=
+            "Browser notifications may require HTTPS or localhost.";
+        return;
+    }
+
+    const permission=await Notification.requestPermission();
+
+    document.getElementById("notificationStatus").textContent=
+        permission==="granted"?
+        "Notifications enabled! Keep this website open for reminders.":
+        "Notification permission was not granted.";
+}
+
+function addReminder(){
+    const title=document.getElementById("reminderTitle").value.trim();
+    const time=document.getElementById("reminderTime").value;
+    const message=document.getElementById("reminderMessage").value.trim();
+
+    if(!title||!time){
+        showMessage("Enter reminder title and date.");
+        return;
+    }
+
+    if(new Date(time)<=new Date()){
+        showMessage("Please choose a future reminder.");
+        return;
+    }
+
+    reminders.push({
+        id:Date.now(),
+        title,time,message,notified:false
+    });
+
+    saveUserData("reminders",reminders);
+
+    document.getElementById("reminderTitle").value="";
+    document.getElementById("reminderTime").value="";
+    document.getElementById("reminderMessage").value="";
+
+    renderReminders();
+    showMessage("Reminder created successfully! ⏰");
+}
+
+function deleteReminder(id){
+    reminders=reminders.filter(r=>r.id!==id);
+    saveUserData("reminders",reminders);
+    renderReminders();
+}
+
+function renderReminders(){
+    const container=document.getElementById("reminderList");
+
+    if(!reminders.length){
+        container.innerHTML='<p class="muted">No reminders created yet.</p>';
+        return;
+    }
+
+    container.innerHTML=[...reminders]
+        .sort((a,b)=>new Date(a.time)-new Date(b.time))
+        .map(r=>`
+            <div class="reminder-item">
+                <div>
+                    <strong>${escapeHTML(r.title)}</strong><br>
+                    <span class="muted">${new Date(r.time).toLocaleString("en-IN")}</span>
+                    ${r.message?`<br><span class="muted">${escapeHTML(r.message)}</span>`:""}
+                    ${r.notified?'<br><span style="color:var(--green)">Notification sent</span>':""}
+                </div>
+                <button class="btn-danger" onclick="deleteReminder(${r.id})">Delete</button>
+            </div>
+        `).join("");
+}
+
+function checkReminders(){
+    let changed=false;
+
+    reminders.forEach(r=>{
+        if(!r.notified&&new Date(r.time).getTime()<=Date.now()){
+            r.notified=true;
+            changed=true;
+
+            if("Notification" in window&&Notification.permission==="granted"){
+                new Notification("Time to Study! 📚",{
+                    body:r.title+(r.message?"\n"+r.message:"")
+                });
+            }else{
+                showMessage("Study reminder: "+r.title);
+            }
+        }
+    });
+
+    if(changed){
+        saveUserData("reminders",reminders);
+        renderReminders();
+    }
+}
+
+/* =====================================================
+   FOCUS TIMER
+   ===================================================== */
+
+function updateTimerDisplay(){
+    const m=Math.floor(timerSeconds/60);
+    const s=timerSeconds%60;
+
+    document.getElementById("timerDisplay").textContent=
+        String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function startTimer(){
+    if(timerInterval)return;
+
+    timerInterval=setInterval(()=>{
+        if(timerSeconds>0){
+            timerSeconds--;
+            updateTimerDisplay();
+        }else{
+            pauseTimer();
+            recordActivity(25,true);
+            showMessage("Focus session complete! Take a short break. 🎉");
+
+            if("Notification" in window&&Notification.permission==="granted"){
+                new Notification("Focus session complete! 🎉",{
+                    body:"Great work. Take a short break!"
+                });
+            }
+        }
+    },1000);
+}
+
+function pauseTimer(){
+    clearInterval(timerInterval);
+    timerInterval=null;
+}
+
+function resetTimer(){
+    pauseTimer();
+    timerSeconds=25*60;
+    updateTimerDisplay();
+}
+
+function setBreak(){
+    pauseTimer();
+    timerSeconds=5*60;
+    updateTimerDisplay();
+}
+
+/* =====================================================
+   STUDY PROGRESS AND STREAKS
+   ===================================================== */
+
+function todayKey(){
+    const d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function recordActivity(minutes,show=true){
+    const today=todayKey();
+
+    let entry=activities.find(a=>a.date===today);
+
+    if(!entry){
+        entry={date:today,minutes:0};
+        activities.push(entry);
+    }
+
+    if(minutes>0)entry.minutes+=minutes;
+
+    const activeDates=[...new Set(activities.filter(a=>a.minutes>0).map(a=>a.date))].sort();
+
+    if(activeDates.length){
+        let count=1;
+        for(let i=activeDates.length-1;i>0;i--){
+            const current=new Date(activeDates[i]+"T12:00:00");
+            const previous=new Date(activeDates[i-1]+"T12:00:00");
+            const diff=(current-previous)/86400000;
+            if(diff===1)count++;
+            else break;
+        }
+
+        streak=count;
+    }
+
+    saveUserData("activities",activities);
+    saveUserData("streak",streak);
+
+    renderProgressStats();
+
+    if(show)renderProgress();
+}
+
+function recordStudy(){
+    const minutes=Number(document.getElementById("studyMinutes").value);
+
+    if(!Number.isInteger(minutes)||minutes<1||minutes>1440){
+        showMessage("Enter a valid number of study minutes.");
+        return;
+    }
+
+    recordActivity(minutes);
+    document.getElementById("studyMinutes").value="";
+    showMessage(minutes+" study minutes recorded! 📚");
+}
+
+function saveGoal(){
+    const value=Number(document.getElementById("dailyGoal").value);
+
+    if(!Number.isInteger(value)||value<5||value>1440){
+        showMessage("Enter a daily goal between 5 and 1440 minutes.");
+        return;
+    }
+
+    goal=value;
+    saveUserData("goal",goal);
+    renderProgress();
+    showMessage("Daily study goal saved!");
+}
+
+function renderProgressStats(){
+    const p=getTopicStats();
+
+    document.getElementById("totalTopics").textContent=p.all;
+    document.getElementById("completedTopics").textContent=p.done;
+    document.getElementById("studyStreak").textContent=streak;
+    document.getElementById("progressCompleted").textContent=p.done;
+    document.getElementById("progressPercentage").textContent=p.percentage+"%";
+    document.getElementById("progressStreak").textContent=streak+" days";
+    document.getElementById("progressExams").textContent=
+        schedules.filter(s=>new Date(s.date)>new Date()).length;
+}
+
+function renderProgress(){
+    const p=getTopicStats();
+    const today=activities.find(a=>a.date===todayKey());
+    const minutes=today?today.minutes:0;
+
+    document.getElementById("dailyGoal").value=goal;
+    document.getElementById("dailyGoalText").textContent=
+        "Today: "+minutes+" / "+goal+" minutes ("+
+        Math.min(100,Math.round(minutes/goal*100))+"% of your goal)";
+
+    document.getElementById("progressCompleted").textContent=p.done;
+    document.getElementById("progressPercentage").textContent=p.percentage+"%";
+    document.getElementById("progressStreak").textContent=streak+" days";
+
+    document.getElementById("activityList").innerHTML=activities.length?
+        [...activities].sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`
+            <div class="reminder-item">
+                <strong>${a.date}</strong>
+                <span>${a.minutes} minutes studied</span>
+            </div>
+        `).join(""):"No study sessions recorded yet.";
+
+    renderProgressStats();
+}
+
+/* =====================================================
+   SAFETY
+   ===================================================== */
+
+function escapeHTML(value){
+    return String(value).replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[c]);
+}
+
+/* =====================================================
+   INITIALIZE
+   ===================================================== */
+
+function initializeApp(){
+    pauseTimer();
+    timerSeconds=25*60;
+    updateTimerDisplay();
+
+    loadData();
+
+    renderExamFields();
+    renderSubjects();
+    renderSchedule();
+    renderReminders();
+    renderTips();
+
+    document.getElementById("personalNotes").value=notes;
+
+    renderProgress();
+    updateClock();
+    generateStudySuggestions();
+}
+
+function renderExamFields(){
+    if(exam){
+        document.getElementById("examName").value=exam.name;
+        document.getElementById("examDate").value=exam.date;
+    }
+    updateCountdown();
+}
+
+function boot(){
+    const sessionId=localStorage.getItem(DB.session);
+
+    if(sessionId){
+        const user=getUsers().find(u=>u.id===sessionId);
+        if(user){
+            startSession(user);
+            return;
+        }
+    }
+
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("mainApp").classList.add("hidden");
+}
+
+setInterval(()=>{
+    if(currentUser){
+        updateClock();
+        checkReminders();
+    }
+},1000);
+
+window.addEventListener("storage",event=>{
+    if(event.key===DB.tips&&currentUser){
+        renderTips();
+    }
+});
+
+boot();
+
+</script>
+</body>
+</html>
